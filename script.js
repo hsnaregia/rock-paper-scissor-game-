@@ -1,3 +1,10 @@
+import {
+  applyRoundScore,
+  getMatchOutcome,
+  getRoundCount,
+  getRoundOutcome,
+} from "./rps-utils.mjs";
+
 const first = document.querySelector('.container1');
 const playButton = document.getElementById('play');
 const gameScreen = document.querySelector('.container2');
@@ -86,7 +93,7 @@ function selectChoice(index) {
 }
 
 function playRound() {
-  if (round >= 5) {
+  if (getRoundCount(round, 5) >= 5) {
     finishGame();
     return;
   }
@@ -139,17 +146,13 @@ function showRoundResult(player, opponent) {
     ? './assets/icons8-no-entry-96.png'
     : imagePaths[player];
 
-  if (player === null) {
-    opponentScore += 1;
-  } else if (player !== opponent) {
-    const playerWins =
-      (player === 0 && opponent === 2) ||
-      (player === 1 && opponent === 0) ||
-      (player === 2 && opponent === 1);
-
-    if (playerWins) userScore += 1;
-    else opponentScore += 1;
-  }
+  const outcome = getRoundOutcome(player, opponent);
+  const updatedScores = applyRoundScore(
+    { userScore, opponentScore },
+    outcome
+  );
+  userScore = updatedScores.userScore;
+  opponentScore = updatedScores.opponentScore;
 
   userScoreDisplay.textContent = String(userScore);
   opponentScoreDisplay.textContent = String(opponentScore);
@@ -159,8 +162,9 @@ function finishGame() {
   gameScreen.classList.replace('show', 'hide');
   resultScreen.classList.replace('hide', 'show');
 
-  if (userScore > opponentScore) resultTitle.textContent = 'You Won';
-  else if (opponentScore > userScore) resultTitle.textContent = 'You Lost';
+  const outcome = getMatchOutcome({ userScore, opponentScore });
+  if (outcome === "player") resultTitle.textContent = "You Won";
+  else if (outcome === "opponent") resultTitle.textContent = "You Lost";
   else resultTitle.textContent = "It's a Draw";
 
   resultScore.textContent = `${userScore} - ${opponentScore}`;
