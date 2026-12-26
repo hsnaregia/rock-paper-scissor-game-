@@ -17,11 +17,12 @@ A five-round Rock Paper Scissors game built with vanilla JavaScript, HTML, and C
 
 - HTML
 - CSS
-- Vanilla JavaScript
+- Vanilla JavaScript ES modules
+- Node.js built-in test runner
 
 ## Getting Started
 
-No dependencies or build tools are required.
+Requirements: Node.js 22 or later.
 
 Run a local static server from the repository root:
 
@@ -30,6 +31,16 @@ python -m http.server 8000
 ```
 
 Open `http://localhost:8000`.
+
+## Tests
+
+Run the pure game-rule tests:
+
+```bash
+node --test
+```
+
+The tests cover all choice combinations, ties, missed turns, score updates, match results, and the five-round limit.
 
 ## Rules
 
@@ -46,10 +57,14 @@ Open `http://localhost:8000`.
 rock-paper-scissor-game-/
 ├── assets/
 ├── index.html
+├── package.json
+├── rps-utils.mjs
 ├── script.js
-└── style.css
+├── style.css
+└── tests/
+    └── rps-utils.test.mjs
 ```
 
 ## Continuous Integration
 
-GitHub Actions runs `node --check script.js` on pull requests and pushes to `main`. This validates syntax; the five-round game flow still needs browser testing.
+GitHub Actions checks JavaScript module syntax and runs the game-rule tests on pull requests and pushes to `main`. Browser timing and visual behavior still need manual verification.
