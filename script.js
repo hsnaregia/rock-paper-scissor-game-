@@ -7,6 +7,7 @@ const timerDisplay = document.getElementById('timing');
 const rockButton = document.getElementById('rck');
 const paperButton = document.getElementById('ppr');
 const scissorsButton = document.getElementById('scss');
+const choiceButtons = [rockButton, paperButton, scissorsButton];
 const userScoreDisplay = document.getElementById('u_score');
 const opponentScoreDisplay = document.getElementById('o_score');
 const userChoicePanel = document.querySelector('.choice-bck');
@@ -30,15 +31,24 @@ let userChoice = null;
 let roundTimer = null;
 let nextRoundTimer = null;
 let acceptingChoice = false;
+let roundEndsAt = null;
 
 function resetGame() {
-  clearInterval(roundTimer);
-  clearTimeout(nextRoundTimer);
+  if (roundTimer !== null) window.clearInterval(roundTimer);
+  if (nextRoundTimer !== null) window.clearTimeout(nextRoundTimer);
+  roundTimer = null;
+  nextRoundTimer = null;
+  roundEndsAt = null;
   userScore = 0;
   opponentScore = 0;
   round = 0;
   userChoice = null;
   acceptingChoice = false;
+  choiceButtons.forEach((button) => {
+    button.setAttribute('aria-disabled', 'true');
+    button.setAttribute('aria-pressed', 'false');
+    button.classList.remove('selected');
+  });
   userScoreDisplay.textContent = '0';
   opponentScoreDisplay.textContent = '0';
   timerDisplay.textContent = '5';
@@ -63,24 +73,34 @@ function startGame() {
   playRound();
 }
 
+function selectChoice(index) {
+  if (!acceptingChoice) return;
+
+  userChoice = index;
+  acceptingChoice = false;
+  choiceButtons.forEach((button, buttonIndex) => {
+    button.setAttribute('aria-disabled', 'true');
+    button.setAttribute('aria-pressed', String(buttonIndex === index));
+    button.classList.toggle('selected', buttonIndex === index);
+  });
+}
+
 function playRound() {
   if (round >= 5) {
     finishGame();
     return;
   }
 
-  let secondsLeft = 5;
   const opponentChoice = Math.floor(Math.random() * choices.length);
   userChoice = null;
   acceptingChoice = true;
-  timerDisplay.textContent = String(secondsLeft);
+  roundEndsAt = Date.now() + 5000;
+  timerDisplay.textContent = '5';
 
-  [rockButton, paperButton, scissorsButton].forEach((button, index) => {
-    button.onclick = () => {
-      if (!acceptingChoice) return;
-      userChoice = index;
-      acceptingChoice = false;
-    };
+  choiceButtons.forEach((button) => {
+    button.setAttribute('aria-disabled', 'false');
+    button.setAttribute('aria-pressed', 'false');
+    button.classList.remove('selected');
   });
 
   userChoicePanel.classList.replace('hide', 'show');
@@ -88,18 +108,24 @@ function playRound() {
   userImage.classList.replace('show', 'hide');
   opponentImage.classList.replace('show', 'hide');
 
-  roundTimer = setInterval(() => {
-    secondsLeft -= 1;
+  roundTimer = window.setInterval(() => {
+    const secondsLeft = Math.max(0, Math.ceil((roundEndsAt - Date.now()) / 1000));
     timerDisplay.textContent = String(secondsLeft);
 
-    if (secondsLeft <= 0) {
-      clearInterval(roundTimer);
+    if (secondsLeft === 0) {
+      window.clearInterval(roundTimer);
+      roundTimer = null;
+      roundEndsAt = null;
       acceptingChoice = false;
+      choiceButtons.forEach((button) => button.setAttribute('aria-disabled', 'true'));
       showRoundResult(userChoice, opponentChoice);
       round += 1;
-      nextRoundTimer = setTimeout(playRound, 1800);
+      nextRoundTimer = window.setTimeout(() => {
+        nextRoundTimer = null;
+        playRound();
+      }, 1800);
     }
-  }, 1000);
+  }, 100);
 }
 
 function showRoundResult(player, opponent) {
@@ -139,6 +165,20 @@ function finishGame() {
 
   resultScore.textContent = `${userScore} - ${opponentScore}`;
 }
+
+choiceButtons.forEach((button, index) => {
+  button.setAttribute('role', 'button');
+  button.setAttribute('tabindex', '0');
+  button.setAttribute('aria-disabled', 'true');
+  button.setAttribute('aria-pressed', 'false');
+  button.addEventListener('click', () => selectChoice(index));
+  button.addEventListener('keydown', (event) => {
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      selectChoice(index);
+    }
+  });
+});
 
 playButton.addEventListener('click', startGame);
 rematchButton.addEventListener('click', () => {
