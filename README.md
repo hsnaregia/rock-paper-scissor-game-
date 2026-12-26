@@ -8,6 +8,8 @@ A five-round Rock Paper Scissors game built with vanilla JavaScript, HTML, and C
 - Rock, paper, and scissors choices
 - Random computer opponent
 - Five-second choice window per round
+- Keyboard-accessible choice selection
+- Countdown based on a deadline to reduce timer drift
 - Score tracking and missed-turn penalty
 - Match result and rematch flow
 
@@ -47,3 +49,7 @@ rock-paper-scissor-game-/
 ├── script.js
 └── style.css
 ```
+
+## Continuous Integration
+
+GitHub Actions runs `node --check script.js` on pull requests and pushes to `main`. This validates syntax; the five-round game flow still needs browser testing.
